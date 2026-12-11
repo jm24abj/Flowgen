@@ -1,4 +1,4 @@
-import Helpers as Helpers
+from . import Helpers as Helpers
 
 def lexer(source_code):
 

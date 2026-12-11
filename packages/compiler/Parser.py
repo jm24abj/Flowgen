@@ -1,5 +1,5 @@
 
-import Helpers as Helpers
+from . import Helpers as Helpers
 
 
 class ParserError(Exception):

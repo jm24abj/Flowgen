@@ -1,6 +1,6 @@
-import Lexer as Lexer
-import Parser as Parser
-import ASTPrinter as ASTPrinter
+from . import Lexer as Lexer
+from . import Parser as Parser
+from . import ASTPrinter as ASTPrinter
 
 def compile(file_path):
 
@@ -13,10 +13,7 @@ def compile(file_path):
     # Tokenize the source code using the lexer
 
     tokens = Lexer.lexer(sourceCode)
-    ast = Parser.Parser(tokens).parse()
+    ast = Parser(tokens).parse()
 
     printer = ASTPrinter.AstPrinter()
     printer.printAst(ast)
-
-if __name__ == "__main__":
-    compile("tests/src/valid/test2.txt")
