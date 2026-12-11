@@ -1,7 +1,10 @@
+
 import Helpers as Helpers
+
 
 class ParserError(Exception):
     pass
+
 
 class Parser:
 
@@ -11,14 +14,12 @@ class Parser:
         self.ast = []
         self.errorLog = []
 
-    # For more information on the grammar, see the documentation in the README.md file which contains the EBNF grammar rules.
-
-    # Program = Title, {Process | Function | ControlFlowStatement};
+    # Program = Title, {Process | Function | FunctionCall | ControlFlowStatement};
     def parse(self):
         try:
             self.ast.append(self.title())
 
-            while self.tokenPosition < len(self.tokens):
+            while self.current() is not None:
                 node = self.programItem()
                 self.ast.append(node)
 
@@ -28,19 +29,21 @@ class Parser:
 
         return self.ast
 
-    # Program = Title, {Process | Function | ControlFlowStatement};
+    # ProgramItem
     def programItem(self):
         if self.check("FUNCTION"):
             return self.func()
 
         elif self.check("STATEMENT"):
+            if self.checkNext("("):
+                return self.functionCall()
             return self.process()
 
         elif self.check("IF", "WHILE", "FOR", "OPTIONS", "IO"):
             return self.controlFlowStatement()
 
         else:
-            self.error("Expected a Process, Function or ControlFlowStatement")
+            self.error("Expected a Process, Function, FunctionCall or ControlFlowStatement")
 
     # Title = "title", "=", Process;
     def title(self):
@@ -73,18 +76,57 @@ class Parser:
             "value": self.tokenValue(token)
         }
 
-    # Function = "function", ":", Statement, Block;
+    # Function = "function", ":", FunctionName, "(", [Parameters], ")", Block;
     def func(self):
         self.expect("FUNCTION")
         self.expect(":")
 
         name = self.statement()
+
+        self.expect("(")
+
+        parameters = []
+
+        if not self.check(")"):
+            parameters.append(self.statement())
+
+            while self.check(","):
+                self.expect(",")
+                parameters.append(self.statement())
+
+        self.expect(")")
+
         body = self.block()
 
         return {
             "type": "Function",
             "name": name,
+            "parameters": parameters,
             "body": body
+        }
+
+    # FunctionCall = FunctionName, "(", [Arguments], ")", ";";
+    def functionCall(self):
+        name = self.statement()
+
+        self.expect("(")
+
+        arguments = []
+
+        if not self.check(")"):
+            arguments.append(self.statement())
+
+            while self.check(","):
+                self.expect(",")
+                arguments.append(self.statement())
+
+        self.expect(")")
+        self.expect(";")
+
+        return {
+            "type": "FunctionCall",
+            "name": name,
+            "arguments": arguments
         }
 
     # ControlFlowStatement = If | While | Loop | Options | IO;
@@ -210,7 +252,7 @@ class Parser:
         options.append(self.option())
 
         while not self.check("}"):
-            if self.tokenPosition >= len(self.tokens):
+            if self.current() is None:
                 self.error("Expected '}' to close options")
 
             options.append(self.option())
@@ -245,18 +287,21 @@ class Parser:
             "process": process
         }
 
-    # Block = "{", {Process | ControlFlowStatement}, "}";
+    # Block = "{", {Process | FunctionCall | ControlFlowStatement}, "}";
     def block(self):
         self.expect("{")
 
         statements = []
 
         while not self.check("}"):
-            if self.tokenPosition >= len(self.tokens):
+            if self.current() is None:
                 self.error("Expected '}' to close block")
 
             if self.check("STATEMENT"):
-                statements.append(self.process())
+                if self.checkNext("("):
+                    statements.append(self.functionCall())
+                else:
+                    statements.append(self.process())
 
             else:
                 statements.append(self.controlFlowStatement())
@@ -268,6 +313,7 @@ class Parser:
             "statements": statements
         }
 
+    # Returns the current non-whitespace token.
     def current(self):
         while self.tokenPosition < len(self.tokens):
             token = self.tokens[self.tokenPosition]
@@ -279,7 +325,8 @@ class Parser:
             return token
 
         return None
-    
+
+    # Returns the token type.
     def tokenKind(self, token):
         if token is None:
             return None
@@ -291,6 +338,7 @@ class Parser:
 
         return str(kind).upper()
 
+    # Returns the token value.
     def tokenValue(self, token):
         if token is None:
             return None
@@ -301,6 +349,7 @@ class Parser:
 
         return str(token.tokenType)
 
+    # Checks the current token.
     def check(self, *expected):
         token = self.current()
 
@@ -321,15 +370,42 @@ class Parser:
 
         return False
 
+    # Checks the next non-whitespace token without consuming it.
+    def checkNext(self, *expected):
+        position = self.tokenPosition + 1
+
+        while position < len(self.tokens):
+            token = self.tokens[position]
+
+            if self.tokenKind(token) != "WHITESPACE":
+                kind = self.tokenKind(token)
+                value = self.tokenValue(token)
+
+                for item in expected:
+                    item = item.upper()
+
+                    if kind == item:
+                        return True
+
+                    if value == item or value.upper() == item:
+                        return True
+
+                return False
+
+            position += 1
+
+        return False
+
+    # Consumes and returns the current token.
     def next(self):
         token = self.current()
 
         if token is not None:
-            #print(f"Parser: Consuming token: {token}")
             self.tokenPosition += 1
 
         return token
-    
+
+    # Checks that the expected token exists before consuming it.
     def expect(self, expected):
         if not self.check(expected):
             self.error(
@@ -341,11 +417,17 @@ class Parser:
     def peekNext(self):
         position = self.tokenPosition + 1
 
-        if position < len(self.tokens):
-            return self.tokens[position]
+        while position < len(self.tokens):
+            token = self.tokens[position]
+
+            if self.tokenKind(token) != "WHITESPACE":
+                return token
+
+            position += 1
 
         return None
 
+    # Raises a parser error.
     def error(self, message):
         token = self.current()
 

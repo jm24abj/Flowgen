@@ -1,8 +1,9 @@
 
 class FlowchartGenerator:
+
     def __init__(self):
         
-        flowchart = {
+        self.flowchart = {
             "nodes": [],
             "edges": []
         }

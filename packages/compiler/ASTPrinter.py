@@ -1,3 +1,4 @@
+
 class AstPrinter:
 
     def printAst(self, ast, indent=0):
@@ -14,8 +15,36 @@ class AstPrinter:
 
                 case "Function":
                     name = node.get("name", {}).get("value")
+                    parameters = node.get("parameters", [])
+
                     print(f"{spacing}Function: {name}")
-                    self.printNode(node.get("body"), indent + 1)
+
+                    print(f"{spacing}    Parameters:")
+                    if parameters:
+                        for parameter in parameters:
+                            print(
+                                f"{spacing}        {parameter.get('value')}"
+                            )
+                    else:
+                        print(f"{spacing}        None")
+
+                    print(f"{spacing}    Body:")
+                    self.printNode(node.get("body"), indent + 2)
+
+                case "FunctionCall":
+                    name = node.get("name", {}).get("value")
+                    arguments = node.get("arguments", [])
+
+                    print(f"{spacing}FunctionCall: {name}")
+
+                    print(f"{spacing}    Arguments:")
+                    if arguments:
+                        for argument in arguments:
+                            print(
+                                f"{spacing}        {argument.get('value')}"
+                            )
+                    else:
+                        print(f"{spacing}        None")
 
                 case "Process":
                     statement = node.get("statement", {}).get("value")
@@ -82,7 +111,6 @@ class AstPrinter:
 
                 case _:
                     print(f"{spacing}Unknown node: {nodeType}")
-
 
     def printNode(self, node, indent=0):
         if node is None:

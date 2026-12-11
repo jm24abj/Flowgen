@@ -1,6 +1,6 @@
 title = test flowchart;
 
-function : yo {
+function : testShoeCondition () {
     if (shoes in good condition) {
         put on shoes;
     } else {

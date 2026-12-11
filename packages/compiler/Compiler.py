@@ -19,4 +19,4 @@ def compile(file_path):
     printer.printAst(ast)
 
 if __name__ == "__main__":
-    compile("tests/src/valid/test.txt")
+    compile("tests/src/valid/test2.txt")

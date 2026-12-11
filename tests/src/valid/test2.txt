@@ -4,7 +4,7 @@ StudentName;
 
 IO = DisplayWelcome;
 
-function : CalculateGrade {
+function : CalculateGrade (Hello,Hello2) {
     Grade;
     if (GradeA) {
         IO = DisplayA;

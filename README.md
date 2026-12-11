@@ -59,23 +59,27 @@ Identifiers can contain:
 ### Language Extended Backus–Naur form (EBNF)
 
 ```
-Program = Title, {Process | Function | ControlFlowStatement};
-Title = “title”, “=”, Process;
-Process = Statement, “;”;
+Program = Title, {Process | Function | FunctionCall | ControlFlowStatement};
+Title = "title", "=", Process;
+Process = Statement, ";";
 ControlFlowStatement = If | While | Loop | Options | IO;
-Function = “function”, “:”, Statement, Block;
-If = “if”, “(“, Statement,”)”, Block, {Elif}, Else;
-Elif = “elif”, “(“, Statement,”)”, Block;
-Else = “else”, Block;
-While = “while”, “(“, Statement,”)”, Block;
-Loop = “for”, “(“, Statement, “;”, Statement, “;”, Statement, “)”, Block;
-Options = “options”, “{”, Option, {Option}, “}”;
+Function = "function", ":", FunctionName, "(", [Parameters], ")", Block;
+FunctionCall = FunctionName, "(", [Arguments], ")", ";";
+FunctionName = Statement;
+Parameters = Statement, {",", Statement};
+Arguments = Statement, {",", Statement};
+If = "if", "(", Statement, ")", Block, {Elif}, Else;
+Elif = "elif", "(", Statement, ")", Block;
+Else = "else", Block;
+While = "while", "(", Statement, ")", Block;
+Loop = "for", "(", Statement, ";", Statement, ";", Statement, ")", Block;
+Options = "options", "{", Option, {Option}, "}";
 Option = Statement, Block;
-Block = “{”, {Process | ControlFlowStatement}, “}”;
-IO = “IO”, “=”, Process;
+Block = "{", {Process | FunctionCall | ControlFlowStatement}, "}";
+IO = "IO", "=", Process;
 Statement = ValidCharacter, {ValidCharacter | Digit};
-ValidCharacter = UpperLetter | LowerLetter | “_”;
-UpperLetter = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" |"T" | "U" | "V" | "W" | "X" | "Y" | "Z”;
-LowerLetter = "a" | "b" | "c" | "d" | "e" | "f" | "g"| "h" | "i" | "j" | "k" | "l" | "m" | "n"| "o" | "p" | "q" | "r" | "s" | "t" | "u"          | "v" | "w" | "x" | "y" | "z" ;
-Digit = “0” | ”1” | ”2” | ”3” | ”4” | ”5” | ”6” | ”7” | ”8” | ”9”;
+ValidCharacter = UpperLetter | LowerLetter | "_";
+UpperLetter = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z";
+LowerLetter = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m" | "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z";
+Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
 ``` 
