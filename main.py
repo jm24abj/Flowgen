@@ -1,3 +1,3 @@
 import packages.compiler as Compiler
 
-Compiler.compile("tests/src/valid/test.txt")
+ast = Compiler.compile("tests/src/valid/test.txt", prettyPrint=True)

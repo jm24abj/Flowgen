@@ -2,11 +2,11 @@ from . import Lexer as Lexer
 from . import Parser as Parser
 from . import ASTPrinter as ASTPrinter
 
-def compile(file_path):
+def compile(filePath, prettyPrint=False) -> list:
 
     # Gather the source code from the file
 
-    file = open(file_path, "r")
+    file = open(filePath, "r")
     sourceCode = file.read()
     file.close()
 
@@ -15,5 +15,8 @@ def compile(file_path):
     tokens = Lexer.lexer(sourceCode)
     ast = Parser(tokens).parse()
 
-    printer = ASTPrinter.AstPrinter()
-    printer.printAst(ast)
+    if prettyPrint:
+        printer = ASTPrinter.AstPrinter()
+        printer.printAst(ast)
+
+    return ast
