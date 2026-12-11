@@ -13,7 +13,7 @@ def compile(filePath, prettyPrint=False) -> list:
     # Tokenize the source code using the lexer
 
     tokens = Lexer.lexer(sourceCode)
-    ast = Parser(tokens).parse()
+    ast = Parser.Parser(tokens).parse()
 
     if prettyPrint:
         printer = ASTPrinter.AstPrinter()
