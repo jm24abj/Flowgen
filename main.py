@@ -1,7 +1,7 @@
 import packages.compiler as Compiler
 import packages.generator as Generator
 
-ast = Compiler.compile("tests/src/valid/test2.txt", prettyPrint=True)
+ast = Compiler.compile("tests/src/valid/test2.txt", prettyPrint=False)
 
 flowchart = Generator.FlowchartGenerator()
-print(flowchart.generate(ast))
+flowchart.generate(ast)
