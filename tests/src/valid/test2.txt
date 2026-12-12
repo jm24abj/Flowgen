@@ -19,6 +19,7 @@ function : CalculateGrade (Hello,Hello2) {
 
 if (StudentRegistered) {
     IO = RegistrationSuccessful;
+    CalculateGrade(3,4);
 }
 elif (StudentPending) {
     IO = RegistrationPending;
