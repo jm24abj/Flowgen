@@ -21,18 +21,22 @@ class FlowchartGenerator:
             "subgraphs": []
         }
 
+        self.nodeId = 0
+        self.currentGraph = self.flowchart
+        self.functions = {}
+
         self.flowchart["title"] = ast[0]["value"]["statement"]["value"]  # the first node in the ast is always the title
 
         self.registerAllFunction(ast) # need to pre make all functions before creating the flowchart for calls
         self.createAllFunctions(ast) # creates the flowchart for all functions 
 
-        self.createMainBody([node for node in ast[1:] if node["type"] != "Function"]) # creates the flowchart for the main program
+        self.buildSequence([node for node in ast[1:] if node["type"] != "Function"]) # creates the flowchart for the main program
+
+        print("Flowchart generation complete.")
+        print("Edges:", self.flowchart["edges"])
+        print("Nodes:", self.flowchart["nodes"])
 
         return self.flowchart
-
-    def createMainBody(self, ast):
-        for node in ast:
-            print(node["type"])
 
     def getText(self, node):
 
@@ -52,11 +56,11 @@ class FlowchartGenerator:
 
         return str(node)
 
-    def addNode(self, node_type, label):
+    def addNode(self, nodeType, label):
 
         node = {
             "id": self.nodeId,
-            "type": node_type,
+            "type": nodeType,
             "label": str(label)
         }
 
@@ -66,13 +70,13 @@ class FlowchartGenerator:
 
         return node["id"]
 
-    def addEdge(self, source, target, label="", edge_type="flow"):
+    def addEdge(self, source, target, label="", edgeType="flow"):
 
         edge = {
             "source": source,
             "target": target,
             "label": label,
-            "type": edge_type
+            "type": edgeType
         }
 
         self.currentGraph["edges"].append(edge)
@@ -168,7 +172,7 @@ class FlowchartGenerator:
         return entry, previousExits
 
     # way the program detects the type of statement as each statement has different flowchart requirements
-    
+
     def buildStatement(self, node): 
 
         nodeType = node.get("type")
@@ -178,7 +182,7 @@ class FlowchartGenerator:
         elif nodeType == "FunctionCall":
             return None, []
         elif nodeType == "If":
-            return None, []
+            return self.constructIf(node)
         elif nodeType == "While":
             return None, []
         elif nodeType == "For":
@@ -191,3 +195,72 @@ class FlowchartGenerator:
             raise ValueError(
                 f"Unknown AST node type: {nodeType}"
             )
+
+    def constructIf(self,node):
+
+        # Logic dealing with the "IF"
+
+        decisionNode = self.addNode("decision", self.getText(node["condition"]))
+
+        ifEntryNode, ifExitNodes = self.buildSequence(node["body"]["statements"])
+
+        mergeNode = self.addNode("merge", "")
+
+        if ifEntryNode is not None:
+
+            self.addEdge(decisionNode, ifEntryNode, label="Yes")
+
+            for exitNode in ifExitNodes:
+                self.addEdge(exitNode, mergeNode)
+        else:
+            self.addEdge(decisionNode, mergeNode, label="Yes")
+
+        previousDecisionNode = decisionNode
+
+        previousDecisionNode = self.constructElif(node,previousDecisionNode,mergeNode)
+        self.constructElse(node,previousDecisionNode,mergeNode)
+
+        return decisionNode, [mergeNode]
+
+    def constructElif(self, node, previousDecisionNode, mergeNode):
+        for elifNode in node.get("elif", []):
+
+            elifDecisionNode = self.addNode("decision", self.getText(elifNode["condition"]))
+            self.addEdge(previousDecisionNode, elifDecisionNode, label="No")
+
+            elifEntryNode, elifExitNodes = self.buildSequence(elifNode["body"]["statements"])
+
+            if elifEntryNode is not None:
+                self.addEdge(elifDecisionNode, elifEntryNode, label="Yes")
+
+                for exitNode in elifExitNodes:
+                    self.addEdge(exitNode, mergeNode)
+            else:
+                self.addEdge(elifDecisionNode, mergeNode, label="Yes")
+
+            previousDecisionNode = elifDecisionNode
+
+        return previousDecisionNode
+
+    def constructElse(self, node, previousDecisionNode, mergeNode):
+
+        elseNode = node.get("else")
+
+        if elseNode is not None:
+
+            elseEntryNode, elseExitNodes = self.buildSequence(
+                elseNode["body"]["statements"]
+            )
+
+            if elseEntryNode is not None:
+
+                self.addEdge(previousDecisionNode, elseEntryNode, label="No")
+
+                for exitNode in elseExitNodes:
+                    self.addEdge(exitNode, mergeNode)
+
+            else:
+                self.addEdge(previousDecisionNode, mergeNode, label="No")
+
+        else:
+            self.addEdge(previousDecisionNode, mergeNode, label="No")
