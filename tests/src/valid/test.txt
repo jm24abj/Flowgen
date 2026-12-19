@@ -7,3 +7,9 @@ function : testShoeCondition () {
         buy new shoes;
     }
 }
+
+function : purchaseShoes () {
+    Pickup shoes;
+    Place shoes on counter;
+    IO = Buy shoes;
+}

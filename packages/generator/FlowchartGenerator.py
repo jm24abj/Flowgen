@@ -1,4 +1,3 @@
-
 class FlowchartGenerator:
 
     def __init__(self):
@@ -9,8 +8,8 @@ class FlowchartGenerator:
             "subgraphs": []
         }
 
-        self.node_id = 0
-        self.current_graph = None
+        self.nodeId = 0
+        self.currentGraph = None
         self.functions = {}
 
     def generate(self, ast):
@@ -24,15 +23,16 @@ class FlowchartGenerator:
 
         self.flowchart["title"] = ast[0]["value"]["statement"]["value"]  # the first node in the ast is always the title
 
-        for topLevelNode in ast[1:]: # skip the first node since it is the title
-            
-            if topLevelNode["type"] == "Function":
+        self.registerAllFunction(ast) # need to pre make all functions before creating the flowchart for calls
+        self.createAllFunctions() # creates the flowchart for all functions 
 
-                self.createFunction(topLevelNode)
-            
-            else: # this isnt a function so must be in main graph
-                pass
+        self.createMainBody([node for node in ast[1:] if node["type"] != "Function"]) # creates the flowchart for the main program
 
+        return self.flowchart
+
+    def createMainBody(self, ast):
+        for node in ast:
+            print(node["type"])
 
     def getText(self, node):
 
@@ -52,7 +52,26 @@ class FlowchartGenerator:
 
         return str(node)
 
-    def createFunction(self, node):
+    def addNode(self, node_type, label):
+
+        node = {
+            "id": self.nodeId,
+            "type": node_type,
+            "label": str(label)
+        }
+
+        self.currentGraph["nodes"].append(node)
+
+        self.nodeId += 1
+
+        return node["id"]
+
+    def registerAllFunction(self, ast):
+        for node in ast:
+            if node["type"] == "Function":
+                self.registerFunction(node)
+
+    def registerFunction(self, node):
 
         name = self.getText(node["name"])
 
@@ -73,4 +92,10 @@ class FlowchartGenerator:
         self.functions[name] = subgraph
         self.flowchart["subgraphs"].append(subgraph)
 
-        print(f"Created function '{name}' with id '{id}'.")
+        print(f"Registered function '{name}' with id '{id}'.")
+
+    def createAllFunctions(self):
+        pass
+
+    def createFunction(self, node):
+        pass
