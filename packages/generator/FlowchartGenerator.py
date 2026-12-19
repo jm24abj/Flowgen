@@ -24,7 +24,7 @@ class FlowchartGenerator:
         self.flowchart["title"] = ast[0]["value"]["statement"]["value"]  # the first node in the ast is always the title
 
         self.registerAllFunction(ast) # need to pre make all functions before creating the flowchart for calls
-        self.createAllFunctions() # creates the flowchart for all functions 
+        self.createAllFunctions(ast) # creates the flowchart for all functions 
 
         self.createMainBody([node for node in ast[1:] if node["type"] != "Function"]) # creates the flowchart for the main program
 
@@ -66,8 +66,19 @@ class FlowchartGenerator:
 
         return node["id"]
 
+    def addEdge(self, source, target, label="", edge_type="flow"):
+
+        edge = {
+            "source": source,
+            "target": target,
+            "label": label,
+            "type": edge_type
+        }
+
+        self.currentGraph["edges"].append(edge)
+
     def registerAllFunction(self, ast):
-        for node in ast:
+        for node in ast[1:]:
             if node["type"] == "Function":
                 self.registerFunction(node)
 
@@ -87,6 +98,8 @@ class FlowchartGenerator:
             "title": name,
             "nodes": [],
             "edges": [],
+            "entry": None,
+            "exit": None
         }
 
         self.functions[name] = subgraph
@@ -94,8 +107,87 @@ class FlowchartGenerator:
 
         print(f"Registered function '{name}' with id '{id}'.")
 
-    def createAllFunctions(self):
-        pass
+    def createAllFunctions(self, ast):
+        for node in ast[1:]:
+            if node["type"] == "Function":
+                self.createFunction(node)
 
     def createFunction(self, node):
-        pass
+
+        name = self.getText(node["name"])
+        subgraph = self.functions[name]
+
+        previousGraph = self.currentGraph
+        self.currentGraph = subgraph
+
+        try:
+            start = self.addNode("start", f"Start of {name}")
+            end = self.addNode("end", f"End of {name}")
+
+            entry, exits = self.buildSequence(node["body"]["statements"])
+
+            if entry is not None:
+
+                self.addEdge(start, entry)
+
+                for exitNode in exits:
+                    self.addEdge(exitNode, end)
+
+            else:
+
+                self.addEdge(start, end)
+
+            subgraph["entry"] = start
+            subgraph["exit"] = end
+            
+        finally:
+            self.currentGraph = previousGraph
+
+    # connects each statement together in its scope
+
+    def buildSequence(self, statements): 
+
+        entry = None
+        previousExits = []
+
+        for statement in statements:
+
+            nodeEntry, nodeExits = self.buildStatement(statement)
+
+            if nodeEntry is None:
+                continue
+
+            if entry is None:
+                entry = nodeEntry
+
+            for previous in previousExits:
+                self.addEdge(previous, nodeEntry)
+
+            previousExits = nodeExits
+
+        return entry, previousExits
+
+    # way the program detects the type of statement as each statement has different flowchart requirements
+    
+    def buildStatement(self, node): 
+
+        nodeType = node.get("type")
+
+        if nodeType == "Process":
+            return None, []
+        elif nodeType == "FunctionCall":
+            return None, []
+        elif nodeType == "If":
+            return None, []
+        elif nodeType == "While":
+            return None, []
+        elif nodeType == "For":
+            return None, [] 
+        elif nodeType == "Options":
+            return None, []
+        elif nodeType == "IO":
+            return None, []
+        else:
+            raise ValueError(
+                f"Unknown AST node type: {nodeType}"
+            )
