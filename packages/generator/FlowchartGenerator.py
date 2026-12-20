@@ -35,6 +35,7 @@ class FlowchartGenerator:
         print("Flowchart generation complete.")
         print("Edges:", self.flowchart["edges"])
         print("Nodes:", self.flowchart["nodes"])
+        print("Subgraphs:", self.flowchart["subgraphs"])
 
         return self.flowchart
 
@@ -185,7 +186,7 @@ class FlowchartGenerator:
         
         elif nodeType == "FunctionCall":
 
-            return None, []
+            return self.constructFunctionCall(node)
         
         elif nodeType == "If":
 
@@ -357,3 +358,26 @@ class FlowchartGenerator:
                 self.addEdge(switchNode,mergeNode,optionDescription)
 
         return switchNode, [mergeNode]
+
+    def constructFunctionCall(self, node):
+
+        functionName = self.getText(node["name"])
+
+        arguments = [self.getText(arg) for arg in node["arguments"]]
+
+        label = f"{functionName}({', '.join(arguments)})"
+
+        callNode = self.addNode("functionCall", label)
+
+        functionObject = self.functions.get(functionName)
+
+        if functionObject is not None:
+
+            self.addEdge(callNode, functionObject["id"], edgeType="functionCall")
+
+        else:
+
+            self.addEdge(callNode, None, edgeType="undetectedFunction")
+            self.currentGraph["edges"][-1]["functionCall"]
+
+        return callNode,[callNode]

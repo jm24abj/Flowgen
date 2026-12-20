@@ -1,0 +1,11 @@
+title = test functions;
+
+function : testShoeCondition () {
+    if (shoes in good condition) {
+        put on shoes;
+    } else {
+        buy new shoes;
+    }
+}
+
+testShoeCondition();
