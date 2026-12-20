@@ -1,0 +1,5 @@
+title = whiletest;
+
+while (StudentActive) {
+    IO = DisplayStudent;
+}
