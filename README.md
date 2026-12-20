@@ -75,7 +75,7 @@ While = "while", "(", Statement, ")", Block;
 Loop = "for", "(", Statement, ";", Statement, ";", Statement, ")", Block;
 Options = "options", "{", Option, {Option}, "}";
 Option = Statement, Block;
-Block = "{", {Process | FunctionCall | ControlFlowStatement}, "}";
+Block = "{", "(", Statement, ")",{Process | FunctionCall | ControlFlowStatement}, "}";
 IO = "IO", "=", Process;
 Statement = ValidCharacter, {ValidCharacter | Digit};
 ValidCharacter = UpperLetter | LowerLetter | "_";
