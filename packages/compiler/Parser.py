@@ -246,6 +246,9 @@ class Parser:
     # Options = "options", "{", Option, {Option}, "}";
     def options(self):
         self.expect("OPTIONS")
+        self.expect("(")
+        statementName = self.statement()
+        self.expect(")")
         self.expect("{")
 
         options = []
@@ -261,6 +264,7 @@ class Parser:
 
         return {
             "type": "Options",
+            "name": statementName,
             "options": options
         }
 

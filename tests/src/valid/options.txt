@@ -1,0 +1,13 @@
+title = optionstest;
+
+options (system options) {
+    ViewStudents {
+        IO = DisplayStudents;
+    }
+    AddStudent {
+        IO = AddNewStudent;
+    }
+    RemoveStudent {
+        IO = DeleteStudent;
+    }
+}

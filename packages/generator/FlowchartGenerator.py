@@ -201,7 +201,7 @@ class FlowchartGenerator:
         
         elif nodeType == "Options":
 
-            return None, []
+            return self.contructOptions(node)
         
         elif nodeType == "IO":
 
@@ -332,3 +332,28 @@ class FlowchartGenerator:
         self.addEdge(decisionNode, mergeNode, label="No")
 
         return decisionNode, [mergeNode]
+
+    def contructOptions(self, node):
+        
+        switchNode = self.addNode("switch", node["name"])
+
+        mergeNode = self.addNode("merge", "") 
+
+        for option in node["options"]:
+
+            optionDescription = self.getText(option["name"])
+
+            whileBody, whileExits = self.buildSequence(option["body"]["statements"])
+
+            if whileBody is not None:
+
+                self.addEdge(switchNode,whileBody,optionDescription)
+
+                for exitNode in whileExits:
+                    self.addEdge(exitNode, mergeNode)
+
+            else:
+
+                self.addEdge(switchNode,mergeNode,optionDescription)
+
+        return switchNode, [mergeNode]
