@@ -178,19 +178,38 @@ class FlowchartGenerator:
         nodeType = node.get("type")
 
         if nodeType == "Process":
-            return None, []
+
+            label = self.getText(node["statement"])
+            process = self.addNode("process", label)
+            return process, [process]
+        
         elif nodeType == "FunctionCall":
+
             return None, []
+        
         elif nodeType == "If":
+
             return self.constructIf(node)
+        
         elif nodeType == "While":
+
             return None, []
+        
         elif nodeType == "For":
+        
             return self.constructFor(node)
+        
         elif nodeType == "Options":
+
             return None, []
+        
         elif nodeType == "IO":
-            return None, []
+
+            process = node["process"]
+            label = self.getText(process["statement"])
+            ioNode = self.addNode("io", label)
+            return ioNode, [ioNode]
+        
         else:
             raise ValueError(
                 f"Unknown AST node type: {nodeType}"
@@ -266,7 +285,7 @@ class FlowchartGenerator:
             self.addEdge(previousDecisionNode, mergeNode, label="No")
 
     def constructFor(self, node):
-        print(node)
+
         variableInitializationNode = self.addNode("process", self.getText(node["initialisation"]))
         decisionNode = self.addNode("decision", self.getText(node["condition"]))
         incrementNode = self.addNode("process", self.getText(node["increment"]))
