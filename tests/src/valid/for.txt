@@ -1,0 +1,5 @@
+title = fortest;
+
+for (i = 0; i < something; i++) {
+    IO = DisplayNextStudent;
+}

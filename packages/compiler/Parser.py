@@ -224,7 +224,7 @@ class Parser:
         self.expect("FOR")
         self.expect("(")
 
-        initialisation = self.statement()
+        initialisation = self.expression(";")
         self.expect(";")
 
         condition = self.statement()
@@ -426,6 +426,18 @@ class Parser:
             position += 1
 
         return None
+
+    def expression(self, endToken):
+        parts = []
+
+        while self.current() is not None and not self.check(endToken):
+            token = self.next()
+            parts.append(self.tokenValue(token))
+
+        return {
+            "type": "Statement",
+            "value": " ".join(parts)
+        }
 
     # Raises a parser error.
     def error(self, message):

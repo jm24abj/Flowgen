@@ -186,7 +186,7 @@ class FlowchartGenerator:
         elif nodeType == "While":
             return None, []
         elif nodeType == "For":
-            return None, [] 
+            return self.constructFor(node)
         elif nodeType == "Options":
             return None, []
         elif nodeType == "IO":
@@ -264,3 +264,30 @@ class FlowchartGenerator:
 
         else:
             self.addEdge(previousDecisionNode, mergeNode, label="No")
+
+    def constructFor(self, node):
+        print(node)
+        variableInitializationNode = self.addNode("process", self.getText(node["initialisation"]))
+        decisionNode = self.addNode("decision", self.getText(node["condition"]))
+        incrementNode = self.addNode("process", self.getText(node["increment"]))
+
+        merge = self.addNode("merge", "")
+
+        self.addEdge(variableInitializationNode, decisionNode)
+
+        forEntryNode, forExitNodes = self.buildSequence(node["body"]["statements"])
+
+        if forEntryNode is not None:
+            
+            self.addEdge(decisionNode, forEntryNode, label="Yes")
+
+            for exitNode in forExitNodes:
+                self.addEdge(exitNode, incrementNode)
+
+        else:
+            self.addEdge(decisionNode, incrementNode, label="Yes")
+
+        self.addEdge(incrementNode, decisionNode)
+        self.addEdge(decisionNode, merge, label="No")
+
+        return variableInitializationNode, [merge]
