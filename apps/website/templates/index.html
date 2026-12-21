@@ -9,13 +9,38 @@
     </head>
     <body>
         <nav class="navbar">
-            <ul>
+
+            <ul class="nav-left">
                 <li><a href="">Code</a></li>
                 <li><a href="">Tutorial</a></li>
+            </ul>
+
+            <div class="nav-title">
+                Untitled Flowchart
+            </div>
+
+            <ul class="nav-right">
                 <li><a href="">Login</a></li>
                 <li><a href="">Sign Up</a></li>
                 <li><a href="">Export</a></li>
             </ul>
+
         </nav>
+
+        <main class="split-container">
+
+            <section class="pane left-pane" id="leftPane">
+                <h2>Left Pane</h2>
+            </section>
+
+            <div class="divider" id="divider" tabindex="0"></div>
+
+            <section class="pane right-pane" id="rightPane">
+                <h2>Right Pane</h2>
+            </section>
+
+        </main>
+
+        <script src="../static/splitPaneResizer.js"></script>
     </body>
 </html>

@@ -1,12 +1,12 @@
 from . import Helpers as Helpers
 
-def lexer(source_code):
+def lexer(sourceCode):
 
     tokens = []
     lineNumber = 1
     stringBuilder = ""
 
-    for char in source_code:
+    for char in sourceCode:
 
         tokenSize = len(tokens)
 
