@@ -1,10 +1,9 @@
-
 const container = document.getElementById("leftPane").parentElement;
 const leftPane = document.getElementById("leftPane");
 const rightPane = document.getElementById("rightPane");
 const divider = document.getElementById("divider");
 
-const MIN_SIZE = 300;
+const MIN_SIZE = 425;
 
 let isDragging = false;
 
