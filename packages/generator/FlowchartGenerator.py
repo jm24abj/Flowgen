@@ -32,11 +32,6 @@ class FlowchartGenerator:
 
         self.buildSequence([node for node in ast[1:] if node["type"] != "Function"]) # creates the flowchart for the main program
 
-        print("Flowchart generation complete.")
-        print("Edges:", self.flowchart["edges"])
-        print("Nodes:", self.flowchart["nodes"])
-        print("Subgraphs:", self.flowchart["subgraphs"])
-
         return self.flowchart
 
     def getText(self, node):
@@ -109,8 +104,6 @@ class FlowchartGenerator:
 
         self.functions[name] = subgraph
         self.flowchart["subgraphs"].append(subgraph)
-
-        print(f"Registered function '{name}' with id '{id}'.")
 
     def createAllFunctions(self, ast):
         for node in ast[1:]:

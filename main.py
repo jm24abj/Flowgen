@@ -4,4 +4,6 @@ import packages.generator as Generator
 ast = Compiler.compile("tests/src/valid/function.txt", prettyPrint=False)
 
 flowchart = Generator.FlowchartGenerator()
-flowchart.generate(ast)
+flowchartConnections = flowchart.generate(ast)
+
+print(flowchartConnections)
