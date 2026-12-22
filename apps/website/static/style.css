@@ -17,7 +17,7 @@ h1 {
     align-items: center;
     justify-content: space-between;
     background-color: hsl(216, 97%, 15%);
-    position: relative;
+    position: relative; 
 }
 
 .navbar ul {
@@ -117,4 +117,64 @@ h1 {
 
 .cm-scroller {
     overflow: auto;
+}
+
+#rightPane {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+    background: #f9fafc;
+}
+ 
+.viewport {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;  
+    user-select: none;
+}
+.viewport.dragging { cursor: grabbing; }
+ 
+.world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+}
+ 
+.paper {
+    display: block;
+    background: #fff;
+    box-shadow: 0 4px 28px rgba(0, 0, 0, 0.11);
+    font: 12px "Open Sans", system-ui, sans-serif;
+}
+ 
+.canvas-controls {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    flex-direction: column;
+}
+.canvas-controls button {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    background: #fff;
+    color: #222a3f;
+    font-size: 28px;
+    cursor: pointer;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.18);
+    display: grid;
+    place-items: center;
+    padding: 0;
+}
+.canvas-controls button:hover { background: #eef0f8; }
+.canvas-controls [data-action="fit"] { margin-block: 8px; }
+ 
+.canvas-controls svg {
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
 }

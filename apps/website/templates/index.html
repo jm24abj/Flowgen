@@ -6,6 +6,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>FlowGen</title>
         <link rel="stylesheet" href="../static/style.css">
+        <link rel="stylesheet" href="../static/canvas.css">
     </head>
     <body>
         <nav class="navbar">
@@ -36,12 +37,24 @@
             <div class="divider" id="divider" tabindex="0"></div>
 
             <section class="pane right-pane" id="rightPane">
-                <h2>Right Pane</h2>
+                <div class="viewport" tabindex="0">
+                    <div class="world"><svg class="paper"></svg></div>
+                </div>
+                <div class="canvas-controls">
+                    <button type="button" data-action="in" title="Zoom in">+</button>
+                    <button type="button" data-action="out" title="Zoom out">−</button>
+                    <button type="button" data-action="fit" title="Fit to screen">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" aria-hidden="true">
+                            <path fill="currentColor" d="M2 10a1 1 0 0 1 1 1v2h2a1 1 0 1 1 0 2H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1m12 0a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-3a1 1 0 1 1 0-2h2v-2a1 1 0 0 1 1-1M8 6a2 2 0 1 1 0 4a2 2 0 0 1 0-4M5 1a1 1 0 0 1 0 2H3v2a1 1 0 0 1-2 0V2a1 1 0 0 1 1-1zm9 0a1 1 0 0 1 1 1v3a1 1 0 1 1-2 0V3h-2a1 1 0 1 1 0-2z"/>
+                        </svg>
+                    </button>
+                </div>
             </section>
 
         </main>
 
         <script src="../static/splitPaneResizer.js"></script>
         <script type="module" src="../static/codeMirror.js"></script>
+        <script type="module" src="../static/canvas.js"></script>
     </body>
 </html>
