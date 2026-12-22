@@ -18,6 +18,9 @@ h1 {
     justify-content: space-between;
     background-color: hsl(216, 97%, 15%);
     position: relative; 
+    border-bottom: 2px solid #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    z-index: 10;
 }
 
 .navbar ul {
